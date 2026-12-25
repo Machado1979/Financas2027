@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Finanças 2027 Pro</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #10b981; --primary-dark: #059669; --danger: #ef4444;
+      --warning: #f59e0b; --accent: #3b82f6; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; max-width: 400px; width: 100%; text-align: center;
+    }
+    .lock-card h2 { color: var(--primary); margin-top: 0; }
+    .lock-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+    header {
+      background: var(--card); padding: 14px 16px; text-align: center;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px; margin-bottom: 14px;
+    }
+    .card h2 {
+      margin-top: 0; font-size: 0.98rem; color: var(--text);
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select, button {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    button {
+      background: var(--primary); color: #000; font-weight: bold;
+      border: none; margin-top: 14px; cursor: pointer;
+    }
+    button:active { background: var(--primary-dark); }
+    button.secondary { background: var(--accent); color: #fff; }
+    button.warning { background: var(--warning); color: #000; }
+    button.danger {
+      background: var(--danger); color: #fff; padding: 5px 9px;
+      font-size: 0.78rem; width: auto; margin: 0;
+    }
+    .cat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin-top: 8px; max-height: 230px; overflow-y: auto; padding-right: 2px;
+    }
+    .cat-btn {
+      background: #0f172a; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 4px; font-size: 0.72rem; margin: 0; font-weight: normal; line-height: 1.2;
+    }
+    .cat-btn.selected {
+      border-color: var(--primary); background: rgba(16, 185, 129, 0.18);
+      color: var(--primary); font-weight: bold;
+    }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .summary-item {
+      background: #0f172a; padding: 10px; border-radius: 8px;
+      border: 1px solid var(--border); text-align: center;
+    }
+    .summary-item small { color: var(--muted); font-size: 0.72rem; display: block; }
+    .summary-item strong { font-size: 1rem; color: var(--primary); }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-info small { color: var(--muted); display: block; font-size: 0.76rem; }
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 4px;
+      font-size: 0.68rem; background: #334155; color: #f8fafc; margin-top: 2px;
+    }
+    .slider-row { margin-bottom: 14px; }
+    .slider-header { display: flex; justify-content: space-between; font-size: 0.8rem; }
+    input[type="range"] { padding: 0; margin-top: 6px; accent-color: var(--primary); }
+    .ai-box {
+      background: #0f172a; border: 1px solid var(--accent); border-radius: 8px;
+      padding: 14px; margin-top: 12px; font-size: 0.88rem; line-height: 1.55;
+    }
+    .ai-box h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--primary); }
+    .ai-box p { margin: 8px 0; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; z-index: 20;
+    }
+    nav button {
+      flex: 1; background: none; color: var(--muted); border: none; border-radius: 0;
+      margin: 0; padding: 10px 2px; font-size: 0.7rem; font-weight: normal;
+    }
+    nav button.active { color: var(--primary); font-weight: bold; border-top: 2px solid var(--primary); }
+  </style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lock-card">
+    <h2>🔒 Acesso Exclusivo 2027</h2>
+    <p>Digite o código de ativação enviado no seu WhatsApp / E-mail após a compra:</p>
+    <input type="text" id="senhaInput" placeholder="Digite o código aqui..." style="text-align:center; text-transform:uppercase; font-weight:bold;">
+    <button onclick="desbloquearApp()">Liberar Meu Aplicativo</button>
+    <p id="erroSenha" style="color:var(--danger); font-size:0.8rem; display:none; margin-top:10px;">Código incorreto. Verifique a mensagem recebida.</p>
+  </div>
+</div>
+
+<header><h1>💰 Controle Financeiro 2027</h1></header>
+
+<div class="container">
+  <div id="tab1" class="tab-content active">
+    <div class="card">
+      <div class="summary-grid">
+        <div class="summary-item"><small>Salário / Renda Mês</small><strong id="displayRenda" style="color:var(--accent)">R$ 0,00</strong></div>
+        <div class="summary-item"><small>Saldo Livre Real</small><strong id="saldoLivre">R$ 0,00</strong></div>
+        <div class="summary-item"><small>Gastos Mês Atual</small><strong id="totalMes">R$ 0,00</strong></div>
+        <div class="summary-item"><small>Dívidas/Parcelas Mês</small><strong id="totalDividasMes" style="color:var(--warning)">R$ 0,00</strong></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="number" id="inputRenda" step="0.01" placeholder="Digite sua renda mensal (R$)" style="padding:8px; font-size:0.85rem;">
+        <button onclick="salvarRenda()" style="margin-top:0; width:auto; padding:8px 14px; font-size:0.85rem;">Salvar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>+ Novo Gasto (30 Categorias IBGE)</h2>
+      <label>Categoria (role para ver todas)</label>
+      <div class="cat-grid" id="catGrid"></div>
+      <label>Motivo / Emoção da Compra</label>
+      <select id="gastoMotivo">
+        <option value="Necessidade Real">✅ Necessidade Real / Conta Fixa</option>
+        <option value="Ansiedade / Estresse">😰 Ansiedade / Estresse / Impulso</option>
+        <option value="Cansaço / Preguiça">😴 Cansaço / Falta de Tempo (Delivery)</option>
+        <option value="Promoção / Influência">🏷️ Vi Promoção / Influência</option>
+        <option value="Lazer Planejado">🎉 Lazer Planejado</option>
+      </select>
+      <label>Descrição / Loja (Opcional)</label>
+      <input type="text" id="gastoDesc" placeholder="Ex: Mercado, Shopee, Conta de luz...">
+      <label>Valor (R$)</label>
+      <input type="number" id="gastoValor" step="0.01" placeholder="0.00">
+      <label>Data e Pagamento</label>
+      <div style="display:flex; gap:8px;">
+        <input type="date" id="gastoData">
+        <select id="gastoPgto">
+          <option value="Débito / Pix">Débito / Pix</option>
+          <option value="Cartão de Crédito">Cartão Crédito</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+      </div>
+      <button onclick="addGasto()">Salvar Lançamento</button>
+    </div>
+
+    <div class="card"><h2>Últimos Lançamentos</h2><div id="listaGastos"></div></div>
+  </div>
+
+  <div id="tab2" class="tab-content">
+    <div class="card">
+      <h2>+ Empréstimos, Financiamentos e Cartão</h2>
+      <label>Tipo</label>
+      <select id="divTipo">
+        <option value="Empréstimo">Empréstimo</option>
+        <option value="Financiamento">Financiamento</option>
+        <option value="Fatura Cartão Parcelada">Fatura Cartão Parcelada</option>
+        <option value="Consórcio / Outros">Consórcio / Outros</option>
+      </select>
+      <label>Nome / Banco</label>
+      <input type="text" id="divNome" placeholder="Ex: Financiamento Moto, Empréstimo Banco">
+      <label>Valor da Parcela Mensal (R$)</label>
+      <input type="number" id="divValor" step="0.01" placeholder="0.00">
+      <label>Parcelas Restantes</label>
+      <input type="number" id="divParcelas" placeholder="Ex: 12">
+      <button onclick="addDivida()">Adicionar Compromisso</button>
+    </div>
+    <div class="card"><h2>Compromissos Ativos em 2027</h2><div id="listaDividas"></div></div>
+  </div>
+
+  <div id="tab3" class="tab-content">
+    <div class="card">
+      <h2>📉 Simulador de Cortes até Dez/2027</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Simule cortes nas categorias onde você mais gasta:</p>
+      <div id="slidersContainer"></div>
+      <div class="summary-grid" style="margin-top:16px;">
+        <div class="summary-item"><small>Economia / Mês</small><strong id="simMensal">R$ 0,00</strong></div>
+        <div class="summary-item"><small>Acumulado até Dez/2027</small><strong id="simAnual">R$ 0,00</strong></div>
+      </div>
+      <p id="simMesesRestantes" style="font-size:0.8rem; color:var(--muted); text-align:center; margin-bottom:0;"></p>
+    </div>
+  </div>
+
+  <div id="tab4" class="tab-content">
+    <div class="card">
+<script>
+  const SENHA_MESTRA = 'FIN2027';
+  const CATEGORIAS = [
+    { nome: 'Aluguel / Prestação', icone: '🏠', grupo: 'Habitação', cortavel: 0 },
+    { nome: 'Condomínio / IPTU', icone: '🏢', grupo: 'Habitação', cortavel: 0 },
+    { nome: 'Luz / Água / Gás', icone: '💡', grupo: 'Habitação', cortavel: 0.10 },
+    { nome: 'Internet / Celular', icone: '📶', grupo: 'Habitação', cortavel: 0.15 },
+    { nome: 'Manutenção Casa', icone: '🛠️', grupo: 'Habitação', cortavel: 0.10 },
+    { nome: 'Supermercado', icone: '🛒', grupo: 'Alimentação', cortavel: 0.12 },
+    { nome: 'Açougue / Feira', icone: '🥩', grupo: 'Alimentação', cortavel: 0.10 },
+    { nome: 'Padaria / Café', icone: '🥖', grupo: 'Alimentação', cortavel: 0.30 },
+    { nome: 'Delivery / iFood', icone: '🍔', grupo: 'Alimentação', cortavel: 0.50 },
+    { nome: 'Barzinho / Restaurante', icone: '🍺', grupo: 'Alimentação', cortavel: 0.45 },
+    { nome: 'Combustível', icone: '⛽', grupo: 'Transporte', cortavel: 0.15 },
+    { nome: 'Uber / Transporte Púb.', icone: '🚌', grupo: 'Transporte', cortavel: 0.20 },
+    { nome: 'Manut. Carro/Moto', icone: '🏍️', grupo: 'Transporte', cortavel: 0.05 },
+    { nome: 'IPVA / Licenc. / Seguro', icone: '🚗', grupo: 'Transporte', cortavel: 0 },
+    { nome: 'Multas de Trânsito', icone: '🚨', grupo: 'Transporte', cortavel: 1.0 },
+    { nome: 'Remédios / Farmácia', icone: '💊', grupo: 'Saúde', cortavel: 0 },
+    { nome: 'Consulta / Exame / Plano', icone: '🩺', grupo: 'Saúde', cortavel: 0 },
+    { nome: 'Salão / Barbearia', icone: '✂️', grupo: 'Cuidados', cortavel: 0.20 },
+    { nome: 'Roupas / Calçados', icone: '👕', grupo: 'Cuidados', cortavel: 0.40 },
+    { nome: 'Escola / Faculdade / Curso', icone: '🎓', grupo: 'Educação', cortavel: 0 },
+    { nome: 'Material Escolar / Livros', icone: '📚', grupo: 'Educação', cortavel: 0.10 },
+    { nome: 'Filhos / Creche / Pensão', icone: '👶', grupo: 'Família', cortavel: 0 },
+    { nome: 'Veterinário / Ração', icone: '🐶', grupo: 'Pets', cortavel: 0.05 },
+    { nome: 'Shopee / Shein', icone: '🛍️', grupo: 'Compras Online', cortavel: 0.60 },
+    { nome: 'ML / Amazon / Temu', icone: '📦', grupo: 'Compras Online', cortavel: 0.60 },
+    { nome: 'Cartão de Crédito', icone: '💳', grupo: 'Financeiro', cortavel: 0.25 },
+    { nome: 'Streamings / Assinaturas', icone: '📺', grupo: 'Lazer', cortavel: 0.50 },
+    { nome: 'Viagens / Passeios', icone: '✈️', grupo: 'Lazer', cortavel: 0.35 },
+    { nome: 'Apostas / Jogos', icone: '🎲', grupo: 'Risco', cortavel: 1.0 },
+    { nome: 'Outros Gastos', icone: '➕', grupo: 'Outros', cortavel: 0.25 }
+  ];
+
+  let selectedCategory = CATEGORIAS[0].nome;
+  let gastos = JSON.parse(localStorage.getItem('pro2027_gastos')) || [];
+  let dividas = JSON.parse(localStorage.getItem('pro2027_dividas')) || [];
+  let rendaMensal = parseFloat(localStorage.getItem('pro2027_renda')) || 0;
+
+  if (localStorage.getItem('pro2027_unlocked') === 'true') {
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+  document.getElementById('gastoData').valueAsDate = new Date();
+  if (rendaMensal > 0) document.getElementById('inputRenda').value = rendaMensal;
+
+  function desbloquearApp() {
+    const digitada = document.getElementById('senhaInput').value.trim().toUpperCase();
+    if (digitada === SENHA_MESTRA) {
+      localStorage.setItem('pro2027_unlocked', 'true');
+      document.getElementById('lockScreen').style.display = 'none';
+    } else {
+      document.getElementById('erroSenha').style.display = 'block';
+    }
+  }
+
+  function salvarRenda() {
+    const val = parseFloat(document.getElementById('inputRenda').value);
+    if (val >= 0) {
+      rendaMensal = val;
+      localStorage.setItem('pro2027_renda', rendaMensal);
+      renderUI();
+    }
+  }
+
+  function renderCategorias() {
+    const grid = document.getElementById('catGrid');
+    grid.innerHTML = '';
+    CATEGORIAS.forEach((c, idx) => {
+      const sel = idx === 0 ? 'selected' : '';
+      grid.innerHTML += `<button type="button" class="cat-btn ${sel}" onclick="selectCat(this, '${c.nome}')">${c.icone} ${c.nome}</button>`;
+    });
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab3') renderSimulador();
+  }
+
+  function selectCat(btn, cat) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedCategory = cat;
+  }
+
+  function formatBRL(val) {
+    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function saveAll() {
+    localStorage.setItem('pro2027_gastos', JSON.stringify(gastos));
+    localStorage.setItem('pro2027_dividas', JSON.stringify(dividas));
+    renderUI();
+  }
+
+  function addGasto() {
+    const valor = parseFloat(document.getElementById('gastoValor').value);
+    const desc = document.getElementById('gastoDesc').value.trim();
+    const data = document.getElementById('gastoData').value;
+    const pgto = document.getElementById('gastoPgto').value;
+    const motivo = document.getElementById('gastoMotivo').value;
+    if (!valor || valor <= 0 || !data) { alert('Preencha o valor e a data.'); return; }
+    gastos.unshift({ id: Date.now(), categoria: selectedCategory, desc, valor, data, pgto, motivo });
+    document.getElementById('gastoValor').value = '';
+    document.getElementById('gastoDesc').value = '';
+    saveAll();
+  }
+
+  function delGasto(id) { gastos = gastos.filter(g => g.id !== id); saveAll(); }
+
+  function addDivida() {
+    const tipo = document.getElementById('divTipo').value;
+    const nome = document.getElementById('divNome').value.trim();
+    const valor = parseFloat(document.getElementById('divValor').value);
+    const parcelas = parseInt(document.getElementById('divParcelas').value);
+    if (!nome || !valor || !parcelas) { alert('Preencha todos os campos.'); return; }
+    dividas.push({ id: Date.now(), tipo, nome, valor, parcelas });
+    document.getElementById('divNome').value = '';
+    document.getElementById('divValor').value = '';
+    document.getElementById('divParcelas').value = '';
+    saveAll();
+  }
+
+  function delDivida(id) { dividas = dividas.filter(d => d.id !== id); saveAll(); }
+
+  function renderUI() {
+    const mesAtual = new Date().toISOString().slice(0, 7);
+    let somaMes = 0;
+    const listaG = document.getElementById('listaGastos');
+    listaG.innerHTML = '';
+    gastos.forEach(g => {
+      if (g.data.startsWith(mesAtual)) somaMes += g.valor;
+      listaG.innerHTML += `<div class="list-item"><div class="list-info"><strong>${g.categoria}</strong> ${g.desc ? '- ' + g.desc : ''}<small>${g.data.split('-').reverse().join('/')} • ${g.pgto}</small><span class="badge">${g.motivo || 'Necessidade Real'}</span></div><div style="text-align:right;"><strong style="display:block; margin-bottom:4px;">${formatBRL(g.valor)}</strong><button class="danger" onclick="delGasto(${g.id})">Excluir</button></div></div>`;
+    });
+    if (gastos.length === 0) listaG.innerHTML = '<small style="color:var(--muted)">Nenhum gasto registrado ainda.</small>';
+
+    let somaDiv = 0;
+    const listaD = document.getElementById('listaDividas');
+    listaD.innerHTML = '';
+    dividas.forEach(d => {
+      somaDiv += d.valor;
+      listaD.innerHTML += `<div class="list-item"><div class="list-info"><strong>${d.nome}</strong> (${d.tipo})<small>${d.parcelas}x parcelas • Total: ${formatBRL(d.valor * d.parcelas)}</small></div><div style="text-align:right;"><strong style="display:block; color:var(--warning); margin-bottom:4px;">${formatBRL(d.valor)}/mês</strong><button class="danger" onclick="delDivida(${d.id})">Excluir</button></div></div>`;
+    });
+    if (dividas.length === 0) listaD.innerHTML = '<small style="color:var(--muted)">Nenhuma dívida cadastrada.</small>';
+
+    const livre = rendaMensal - somaMes - somaDiv;
+    document.getElementById('displayRenda').innerText = formatBRL(rendaMensal);
+    document.getElementById('totalMes').innerText = formatBRL(somaMes);
+    document.getElementById('totalDividasMes').innerText = formatBRL(somaDiv);
+    const elLivre = document.getElementById('saldoLivre');
+    elLivre.innerText = formatBRL(livre);
+    elLivre.style.color = livre >= 0 ? 'var(--primary)' : 'var(--danger)';
+  }
+
+  function renderSimulador() {
+    const totaisCat = {};
+    CATEGORIAS.forEach(c => totaisCat[c.nome] = 0);
+    gastos.forEach(g => { totaisCat[g.categoria] = (totaisCat[g.categoria] || 0) + g.valor; });
+    const container = document.getElementById('slidersContainer');
+    container.innerHTML = '';
+    const catsAtivas = CATEGORIAS.filter(c => totaisCat[c.nome] > 0);
+    const listaExibir = catsAtivas.length > 0 ? catsAtivas : CATEGORIAS.slice(0, 8);
+    listaExibir.forEach((c, idx) => {
+      const base = totaisCat[c.nome] || 200;
+      container.innerHTML += `<div class="slider-row"><div class="slider-header"><span>${c.icone} ${c.nome} (Base: ${formatBRL(base)})</span><strong id="lbl_${idx}" style="color:var(--primary)">-0% (R$ 0,00)</strong></div><input type="range" min="0" max="50" value="0" data-base="${base}" data-idx="${idx}" oninput="calcSimulacao()"></div>`;
+    });
+    calcSimulacao();
+  }
+
+  function calcSimulacao() {
+    let ecoMensal = 0;
+    document.querySelectorAll('#slidersContainer input[type="range"]').forEach(sl => {
+      const pct = parseInt(sl.value);
+      const base = parseFloat(sl.dataset.base);
+      const idx = sl.dataset.idx;
+      const eco = base * (pct / 100);
+      ecoMensal += eco;
+      document.getElementById(`lbl_${idx}`).innerText = `-${pct}% (${formatBRL(eco)})`;
+    });
+    const hoje = new Date();
+      document.getElementById('simMensal').innerText = formatBRL(ecoMensal);
+    document.getElementById('simAnual').innerText = formatBRL(ecoMensal * mesesAteDez2027);
+    document.getElementById('simMesesRestantes').innerText = `Projeção para ${mesesAteDez2027} meses até Dezembro de 2027.`;
+  }
+
+  function calcularImpulso() {
+    const item = document.getElementById('impulsoItem').value.trim() || 'este item';
+    const valor = parseFloat(document.getElementById('impulsoValor').value);
+    const box = document.getElementById('impulsoResult');
+    if (!valor || valor <= 0) { alert('Digite o valor do item.'); return; }
+    box.style.display = 'block';
+    const salarioBase = rendaMensal > 0 ? rendaMensal : 2000;
+    const valorHora = salarioBase / 220;
+    const horasVida = (valor / valorHora).toFixed(1);
+    const hoje = new Date();
+    const mesesRestantes = hoje.getFullYear() === 2027 ? (12 - hoje.getMonth()) : 12;
+    const seRepetir = valor * mesesRestantes;
+    box.innerHTML = `<h3>⚠️ Pense Antes de Comprar "${item}"</h3><p>⏳ <strong>Custo em tempo de vida:</strong> Você precisa trabalhar <strong>${horasVida} horas</strong> para pagar esse valor.</p><p>📅 <strong>Efeito bola de neve:</strong> Se repetir esse gasto todo mês até Dezembro/2027, vai gastar <strong>${formatBRL(seRepetir)}</strong>.</p><p>💡 <strong>Desafio:</strong> Feche a loja agora, espere 24 horas e veja se amanhã você ainda precisa disso.</p>`;
+  }
+
+  function gerarDiagnostico() {
+    const resBox = document.getElementById('aiResult');
+    resBox.style.display = 'block';
+    if (gastos.length === 0 && dividas.length === 0) {
+      resBox.innerHTML = '⚠️ Lance alguns gastos ou dívidas primeiro para gerar seu diagnóstico.';
+      return;
+    }
+    const totais = {};
+    let totalGeral = 0;
+    let gastoEmocional = 0;
+    gastos.forEach(g => {
+      totais[g.categoria] = (totais[g.categoria] || 0) + g.valor;
+      totalGeral += g.valor;
+      if (g.motivo && (g.motivo.includes('Ansiedade') || g.motivo.includes('Cansaço') || g.motivo.includes('Promoção'))) {
+        gastoEmocional += g.valor;
+      }
+    });
+    const ranking = Object.entries(totais).sort((a, b) => b[1] - a[1]);
+    const maiorGasto = ranking[0];
+    let ecoSugeridaMes = 0;
+    let metasHtml = '';
+    ranking.forEach(([catNome, val]) => {
+      const infoCat = CATEGORIAS.find(c => c.nome === catNome);
+      const fator = infoCat ? infoCat.cortavel : 0.15;
+      if (fator > 0 && val > 0) {
+        const corte = val * fator;
+        ecoSugeridaMes += corte;
+        metasHtml += `• <strong>${catNome}:</strong> cortar ${Math.round(fator * 100)}% = <strong>${formatBRL(corte)}/mês</strong><br>`;
+      }
+    });
+    const hoje = new Date();
+    const mesesRestantes = hoje.getFullYear() === 2027 ? (12 - hoje.getMonth()) : 12;
+    const ecoTotal2027 = ecoSugeridaMes * mesesRestantes;
+    let planoDivida = 'Nenhuma dívida cadastrada. Guarde essa economia na reserva de emergência!';
+    if (dividas.length > 0) {
+      const alvo = [...dividas].sort((a, b) => (a.valor * a.parcelas) - (b.valor * b.parcelas))[0];
+      const totalAlvo = alvo.valor * alvo.parcelas;
+      const mesesQuitar = ecoSugeridaMes > 0 ? Math.ceil(totalAlvo / ecoSugeridaMes) : 0;
+      planoDivida = `Priorize quitar <strong>${alvo.nome}</strong> (saldo de <strong>${formatBRL(totalAlvo)}</strong>). Com a economia sugerida, você elimina essa parcela em <strong>${mesesQuitar} meses</strong>.`;
+    }
+    resBox.innerHTML = `<h3>📊 Raio-X Financeiro & IBGE 2027</h3><p><strong>1. Maior peso hoje:</strong> ${maiorGasto ? `${maiorGasto[0]} (${formatBRL(maiorGasto[1])} — ${Math.round((maiorGasto[1]/totalGeral)*100)}%)` : 'Nenhum'}.</p><p><strong>2. Alerta de Ansiedade/Impulso:</strong> Você gastou <strong>${formatBRL(gastoEmocional)}</strong> por ansiedade, cansaço ou promoções.</p><p><strong>3. Metas de corte recomendadas:</strong><br>${metasHtml || '• Seus gastos atuais são essenciais!'}</p><p><strong>4. Economia até Dezembro/2027:</strong> Guardando <strong>${formatBRL(ecoSugeridaMes)}/mês</strong>, você acumula <strong>${formatBRL(ecoTotal2027)}</strong>.</p><p><strong>5. Plano para Dívidas:</strong> ${planoDivida}</p>`;
+  }
+
+  function exportarBackup() {
+    const blob = new Blob([JSON.stringify({ gastos, dividas, rendaMensal }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_financas_2027_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (dados.gastos) gastos = dados.gastos;
+        if (dados.dividas) dividas = dados.dividas;
+        if (dados.rendaMensal) rendaMensal = dados.rendaMensal;
+        saveAll();
+        alert('Backup restaurado com sucesso!');
+      } catch { alert('Arquivo inválido.'); }
+    };
+    reader.readAsText(file);
+  }
+
+  renderCategorias();
+  renderUI();
+</script>
+</body>
+</html>
+  
