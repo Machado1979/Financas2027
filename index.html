@@ -217,3 +217,267 @@
   let selectedCategory = CATEGORIAS[0].nome;
   let gastos = JSON.parse(localStorage.getItem('fin2027_gastos')) || [];
   let dividas = JSON.parse(localStorage.getItem('fin2027_dividas')) || [];
+  document.getElementById('gastoData').valueAsDate = new Date();
+
+  function renderCategorias() {
+    const grid = document.getElementById('catGrid');
+    grid.innerHTML = '';
+    CATEGORIAS.forEach((c, idx) => {
+      const sel = idx === 0 ? 'selected' : '';
+      grid.innerHTML += `<button type="button" class="cat-btn ${sel}" onclick="selectCat(this, '${c.nome}')">${c.icone} ${c.nome}</button>`;
+    });
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab3') renderSimulador();
+  }
+
+  function selectCat(btn, cat) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedCategory = cat;
+  }
+
+  function formatBRL(val) {
+    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function saveAll() {
+    localStorage.setItem('fin2027_gastos', JSON.stringify(gastos));
+    localStorage.setItem('fin2027_dividas', JSON.stringify(dividas));
+    renderUI();
+  }
+
+  function addGasto() {
+    const valor = parseFloat(document.getElementById('gastoValor').value);
+    const desc = document.getElementById('gastoDesc').value.trim();
+    const data = document.getElementById('gastoData').value;
+    const pgto = document.getElementById('gastoPgto').value;
+
+    if (!valor || valor <= 0 || !data) {
+      alert('Preencha o valor e a data corretamente.');
+      return;
+    }
+
+    gastos.unshift({ id: Date.now(), categoria: selectedCategory, desc, valor, data, pgto });
+    document.getElementById('gastoValor').value = '';
+    document.getElementById('gastoDesc').value = '';
+    saveAll();
+  }
+
+  function delGasto(id) {
+    gastos = gastos.filter(g => g.id !== id);
+    saveAll();
+  }
+
+  function addDivida() {
+    const tipo = document.getElementById('divTipo').value;
+    const nome = document.getElementById('divNome').value.trim();
+    const valor = parseFloat(document.getElementById('divValor').value);
+    const parcelas = parseInt(document.getElementById('divParcelas').value);
+
+    if (!nome || !valor || !parcelas) {
+      alert('Preencha todos os campos da dívida.');
+      return;
+    }
+
+    dividas.push({ id: Date.now(), tipo, nome, valor, parcelas });
+    document.getElementById('divNome').value = '';
+    document.getElementById('divValor').value = '';
+    document.getElementById('divParcelas').value = '';
+    saveAll();
+  }
+
+  function delDivida(id) {
+    dividas = dividas.filter(d => d.id !== id);
+    saveAll();
+  }
+
+  function renderUI() {
+    const hoje = new Date();
+    const mesAtual = hoje.toISOString().slice(0, 7);
+    
+    let somaMes = 0;
+    const listaG = document.getElementById('listaGastos');
+    listaG.innerHTML = '';
+
+    gastos.forEach(g => {
+      if (g.data.startsWith(mesAtual)) somaMes += g.valor;
+      listaG.innerHTML += `
+        <div class="list-item">
+          <div class="list-info">
+            <strong>${g.categoria}</strong> ${g.desc ? '- ' + g.desc : ''}
+            <small>${g.data.split('-').reverse().join('/')} • ${g.pgto}</small>
+          </div>
+          <div style="text-align:right;">
+            <strong style="display:block; margin-bottom:4px;">${formatBRL(g.valor)}</strong>
+            <button class="danger" onclick="delGasto(${g.id})">Excluir</button>
+          </div>
+        </div>`;
+    });
+
+    if (gastos.length === 0) listaG.innerHTML = '<small style="color:var(--muted)">Nenhum gasto registrado ainda.</small>';
+
+    let somaDiv = 0;
+    const listaD = document.getElementById('listaDividas');
+    listaD.innerHTML = '';
+
+    dividas.forEach(d => {
+      somaDiv += d.valor;
+      listaD.innerHTML += `
+        <div class="list-item">
+          <div class="list-info">
+            <strong>${d.nome}</strong> (${d.tipo})
+            <small>${d.parcelas}x parcelas restantes • Total: ${formatBRL(d.valor * d.parcelas)}</small>
+          </div>
+          <div style="text-align:right;">
+            <strong style="display:block; color:#f59e0b; margin-bottom:4px;">${formatBRL(d.valor)}/mês</strong>
+            <button class="danger" onclick="delDivida(${d.id})">Excluir</button>
+          </div>
+        </div>`;
+    });
+
+    if (dividas.length === 0) listaD.innerHTML = '<small style="color:var(--muted)">Nenhum empréstimo ou financiamento cadastrado.</small>';
+
+    document.getElementById('totalMes').innerText = formatBRL(somaMes);
+    document.getElementById('totalDividasMes').innerText = formatBRL(somaDiv);
+  }
+
+  function renderSimulador() {
+    const totaisCat = {};
+    CATEGORIAS.forEach(c => totaisCat[c.nome] = 0);
+    gastos.forEach(g => {
+      totaisCat[g.categoria] = (totaisCat[g.categoria] || 0) + g.valor;
+    });
+
+    const container = document.getElementById('slidersContainer');
+    container.innerHTML = '';
+
+    const catsAtivas = CATEGORIAS.filter(c => totaisCat[c.nome] > 0);
+    const listaExibir = catsAtivas.length > 0 ? catsAtivas : CATEGORIAS.slice(0, 8);
+
+    listaExibir.forEach((c, idx) => {
+      const base = totaisCat[c.nome] || 200;
+      container.innerHTML += `
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>${c.icone} ${c.nome} (Base: ${formatBRL(base)})</span>
+            <strong id="lbl_${idx}" style="color:var(--primary)">-0% (R$ 0,00)</strong>
+          </div>
+          <input type="range" min="0" max="50" value="0" data-base="${base}" data-idx="${idx}" oninput="calcSimulacao()">
+        </div>`;
+    });
+    calcSimulacao();
+  }
+
+  function calcSimulacao() {
+    let ecoMensal = 0;
+    document.querySelectorAll('#slidersContainer input[type="range"]').forEach(sl => {
+      const pct = parseInt(sl.value);
+      const base = parseFloat(sl.dataset.base);
+      const idx = sl.dataset.idx;
+      const eco = base * (pct / 100);
+      ecoMensal += eco;
+      document.getElementById(`lbl_${idx}`).innerText = `-${pct}% (${formatBRL(eco)})`;
+    });
+
+    const hoje = new Date();
+    const mesesAteDez2027 = hoje.getFullYear() === 2027 ? (12 - hoje.getMonth()) : 12;
+
+    document.getElementById('simMensal').innerText = formatBRL(ecoMensal);
+    document.getElementById('simAnual').innerText = formatBRL(ecoMensal * mesesAteDez2027);
+    document.getElementById('simMesesRestantes').innerText = `Cálculo projetado para ${mesesAteDez2027} meses até Dezembro de 2027.`;
+  }
+
+  function gerarDiagnostico() {
+    const resBox = document.getElementById('aiResult');
+    resBox.style.display = 'block';
+
+    if (gastos.length === 0 && dividas.length === 0) {
+      resBox.innerHTML = '⚠️ <strong>Sem dados suficientes:</strong> Lance alguns gastos na primeira aba ou cadastre suas dívidas para gerar seu plano de economia de 2027.';
+      return;
+    }
+
+    const totais = {};
+    let totalGeral = 0;
+    gastos.forEach(g => {
+      totais[g.categoria] = (totais[g.categoria] || 0) + g.valor;
+      totalGeral += g.valor;
+    });
+
+    const ranking = Object.entries(totais).sort((a, b) => b[1] - a[1]);
+    const maiorGasto = ranking[0];
+
+    let ecoSugeridaMes = 0;
+    let metasHtml = '';
+
+    ranking.forEach(([catNome, val]) => {
+      const infoCat = CATEGORIAS.find(c => c.nome === catNome);
+      const fator = infoCat ? infoCat.cortavel : 0.15;
+      if (fator > 0 && val > 0) {
+        const corte = val * fator;
+        ecoSugeridaMes += corte;
+        metasHtml += `• <strong>${catNome}:</strong> cortar ${Math.round(fator * 100)}% = economia de <strong>${formatBRL(corte)}/mês</strong><br>`;
+      }
+    });
+
+    const hoje = new Date();
+    const mesesRestantes = hoje.getFullYear() === 2027 ? (12 - hoje.getMonth()) : 12;
+    const ecoTotal2027 = ecoSugeridaMes * mesesRestantes;
+
+    let planoDivida = 'Nenhuma dívida cadastrada. Esse valor economizado pode ir direto para sua reserva de emergência!';
+    if (dividas.length > 0) {
+      const divOrdenadas = [...dividas].sort((a, b) => (a.valor * a.parcelas) - (b.valor * b.parcelas));
+      const alvo = divOrdenadas[0];
+      const totalAlvo = alvo.valor * alvo.parcelas;
+      const mesesParaQuitar = ecoSugeridaMes > 0 ? Math.ceil(totalAlvo / ecoSugeridaMes) : 0;
+      planoDivida = `Priorize quitar <strong>${alvo.nome}</strong> (${alvo.tipo}), que tem saldo restante de <strong>${formatBRL(totalAlvo)}</strong>. Com a economia sugerida, você elimina essa parcela de ${formatBRL(alvo.valor)}/mês em cerca de <strong>${mesesParaQuitar} meses</strong>.`;
+    }
+
+    resBox.innerHTML = `
+      <h3>📊 Diagnóstico Financeiro 2027</h3>
+      <p><strong>1. Maior peso no orçamento:</strong> ${maiorGasto ? `${maiorGasto[0]} (${formatBRL(maiorGasto[1])} — ${Math.round((maiorGasto[1]/totalGeral)*100)}% dos gastos)` : 'Sem gastos variáveis'}.</p>
+      <p><strong>2. Metas de corte sugeridas:</strong><br>${metasHtml || '• Seus gastos atuais são essenciais. Foque em manter o controle!'}</p>
+      <p><strong>3. Potencial até Dezembro/2027 (${mesesRestantes} meses):</strong><br>Economizando <strong>${formatBRL(ecoSugeridaMes)}/mês</strong>, você acumula <strong>${formatBRL(ecoTotal2027)}</strong> até o fim do ano.</p>
+      <p><strong>4. Estratégia para dívidas:</strong><br>${planoDivida}</p>
+    `;
+  }
+
+  function exportarBackup() {
+    const dados = JSON.stringify({ gastos, dividas }, null, 2);
+    const blob = new Blob([dados], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_financas_2027_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (dados.gastos) gastos =  dados.gastos;
+        if (dados.dividas) dividas = dados.dividas;
+        saveAll();
+        alert('Backup restaurado com sucesso!');
+      } catch (err) {
+        alert('Arquivo de backup inválido.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  renderCategorias();
+  renderUI();
+</script>
+</body>
+</html>
+
+
