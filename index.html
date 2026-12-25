@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Finanças 2027</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --danger: #ef4444;
+      --accent: #3b82f6;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: var(--card); padding: 16px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
+    .container { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin-top: 0; font-size: 1rem; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, select, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1rem; }
+    button { background: var(--primary); color: #000; font-weight: bold; border: none; margin-top: 14px; cursor: pointer; }
+    button:active { background: var(--primary-dark); }
+    button.secondary { background: var(--accent); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; width: auto; margin: 0; }
+    
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; max-height: 240px; overflow-y: auto; padding-right: 2px; }
+    .cat-btn { background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 8px 4px; font-size: 0.74rem; margin: 0; font-weight: normal; line-height: 1.2; }
+    .cat-btn.selected { border-color: var(--primary); background: rgba(16, 185, 129, 0.15); color: var(--primary); font-weight: bold; }
+
+    .summary-box { display: flex; justify-content: space-between; text-align: center; gap: 8px; }
+    .summary-item { flex: 1; background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .summary-item small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .summary-item strong { font-size: 1.05rem; color: var(--primary); }
+
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; }
+    .list-info small { color: var(--muted); display: block; font-size: 0.78rem; }
+
+    .slider-row { margin-bottom: 14px; }
+    .slider-header { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    input[type="range"] { padding: 0; margin-top: 6px; accent-color: var(--primary); }
+
+    .ai-box { background: #0f172a; border: 1px solid var(--accent); border-radius: 8px; padding: 14px; margin-top: 12px; font-size: 0.9rem; line-height: 1.55; }
+    .ai-box h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--primary); }
+    .ai-box p { margin: 8px 0; }
+
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 20; }
+    nav button { flex: 1; background: none; color: var(--muted); border: none; border-radius: 0; margin: 0; padding: 12px 4px; font-size: 0.75rem; font-weight: normal; }
+    nav button.active { color: var(--primary); font-weight: bold; border-top: 2px solid var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💰 Controle Financeiro 2027</h1>
+</header>
+
+<div class="container">
+
+  <div id="tab1" class="tab-content active">
+    <div class="card">
+      <div class="summary-box">
+        <div class="summary-item">
+          <small>Gastos Mês Atual</small>
+          <strong id="totalMes">R$ 0,00</strong>
+        </div>
+        <div class="summary-item">
+          <small>Dívidas/Parcelas Mês</small>
+          <strong id="totalDividasMes" style="color:#f59e0b">R$ 0,00</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>+ Novo Gasto</h2>
+      <label>Escolha a Categoria (role para ver todas)</label>
+      <div class="cat-grid" id="catGrid"></div>
+
+      <label>Descrição / Loja (Opcional)</label>
+      <input type="text" id="gastoDesc" placeholder="Ex: Shopee, IPVA moto, Troca de óleo...">
+
+      <label>Valor (R$)</label>
+      <input type="number" id="gastoValor" step="0.01" placeholder="0.00">
+
+      <label>Data</label>
+      <input type="date" id="gastoData">
+
+      <label>Pagamento</label>
+      <select id="gastoPgto">
+        <option value="Débito / Pix">Débito / Pix</option>
+        <option value="Cartão de Crédito">Cartão de Crédito</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+
+      <button onclick="addGasto()">Salvar Gasto</button>
+    </div>
+
+    <div class="card">
+      <h2>Últimos Lançamentos</h2>
+      <div id="listaGastos"></div>
+    </div>
+  </div>
+
+  <div id="tab2" class="tab-content">
+    <div class="card">
+      <h2>+ Cadastrar Empréstimo / Financiamento</h2>
+      <label>Tipo</label>
+      <select id="divTipo">
+        <option value="Empréstimo">Empréstimo</option>
+        <option value="Financiamento">Financiamento</option>
+        <option value="Fatura Cartão Parcelada">Fatura Cartão Parcelada</option>
+      </select>
+
+      <label>Nome / Banco</label>
+      <input type="text" id="divNome" placeholder="Ex: Financiamento Moto, Empréstimo Banco">
+
+      <label>Valor da Parcela Mensal (R$)</label>
+      <input type="number" id="divValor" step="0.01" placeholder="0.00">
+
+      <label>Parcelas Restantes</label>
+      <input type="number" id="divParcelas" placeholder="Ex: 12">
+
+      <button onclick="addDivida()">Adicionar Compromisso</button>
+    </div>
+
+    <div class="card">
+      <h2>Compromissos Ativos em 2027</h2>
+      <div id="listaDividas"></div>
+    </div>
+  </div>
+
+  <div id="tab3" class="tab-content">
+    <div class="card">
+      <h2>📉 Simulador de Cortes até Dez/2027</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-top:0;">
+        Ajuste quanto deseja cortar por mês nas categorias com gastos lançados (ou base estimada):
+      </p>
+      <div id="slidersContainer"></div>
+
+      <div class="summary-box" style="margin-top:16px;">
+        <div class="summary-item">
+          <small>Economia / Mês</small>
+          <strong id="simMensal">R$ 0,00</strong>
+        </div>
+        <div class="summary-item">
+          <small>Acumulado até Dez/2027</small>
+          <strong id="simAnual">R$ 0,00</strong>
+        </div>
+      </div>
+      <p id="simMesesRestantes" style="font-size:0.8rem; color:var(--muted); text-align:center; margin-bottom:0;"></p>
+    </div>
+  </div>
+
+  <div id="tab4" class="tab-content">
+    <div class="card">
+      <h2>🧠 Diagnóstico Inteligente 2027 (Offline)</h2>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        Analisa automaticamente seus gastos lançados e dívidas para sugerir onde cortar e o que quitar primeiro até dezembro de 2027.
+      </p>
+      <button class="secondary" onclick="gerarDiagnostico()">Gerar Plano de Economia Agora</button>
+      <div id="aiResult" class="ai-box" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <h2>💾 Backup dos Dados (Celular)</h2>
+      <p style="font-size:0.82rem; color:var(--muted);">Exporte um arquivo de segurança para não perder seus lançamentos ao limpar o navegador.</p>
+      <button onclick="exportarBackup()">⬇️ Baixar Backup (.json)</button>
+      <label style="margin-top:14px;">Restaurar Backup</label>
+      <input type="file" id="importFile" accept=".json" onchange="importarBackup(event)">
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="active" onclick="openTab('tab1', this)">💸 Gastos</button>
+  <button onclick="openTab('tab2', this)">🏦 Dívidas</button>
+  <button onclick="openTab('tab3', this)">📉 Simular</button>
+  <button onclick="openTab('tab4', this)">🧠 Plano / Backup</button>
+</nav>
+
+<script>
+  const CATEGORIAS = [
+    { nome: 'Combustível', icone: '⛽', cortavel: 0.15 },
+    { nome: 'Supermercado', icone: '🛒', cortavel: 0.10 },
+    { nome: 'Padaria', icone: '🥖', cortavel: 0.30 },
+    { nome: 'Barzinho', icone: '🍺', cortavel: 0.40 },
+    { nome: 'Contas da Casa', icone: '🏠', cortavel: 0.05 },
+    { nome: 'Manutenção Casa', icone: '🛠️', cortavel: 0.10 },
+    { nome: 'Cartão de Crédito', icone: '💳', cortavel: 0.25 },
+    { nome: 'Shopee / Shein', icone: '🛍️', cortavel: 0.50 },
+    { nome: 'ML / Amazon / Temu', icone: '📦', cortavel: 0.50 },
+    { nome: 'Streamings', icone: '📺', cortavel: 0.40 },
+    { nome: 'Manut. Carro/Moto', icone: '🏍️', cortavel: 0.05 },
+    { nome: 'IPVA', icone: '🚗', cortavel: 0 },
+    { nome: 'Licenciamento', icone: '📄', cortavel: 0 },
+    { nome: 'Multa', icone: '🚨', cortavel: 1.0 },
+    { nome: 'IPTU', icone: '🏛️', cortavel: 0 },
+    { nome: 'Veterinário', icone: '🐶', cortavel: 0 },
+    { nome: 'Ração', icone: '🦴', cortavel: 0.05 },
+    { nome: 'Remédios', icone: '💊', cortavel: 0 },
+    { nome: 'Viagens', icone: '✈️', cortavel: 0.30 },
+    { nome: 'Outros Gastos', icone: '➕', cortavel: 0.25 }
+  ];
+
+  let selectedCategory = CATEGORIAS[0].nome;
+  let gastos = JSON.parse(localStorage.getItem('fin2027_gastos')) || [];
+  let dividas = JSON.parse(localStorage.getItem('fin2027_dividas')) || [];
